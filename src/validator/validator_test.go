@@ -384,6 +384,27 @@ b 0
 			},
 		},
 		{
+			name: "good_empty_metric_family",
+			exports: []string{
+				`# TYPE metric1 gauge
+# HELP metric1 some description
+# TYPE metric2 gauge
+# HELP metric2 some description
+metric2{label="value"} 0.100 1752616860
+# EOF`,
+			},
+		},
+		{
+			name: "bad_empty_metric_family_interleaved",
+			exports: []string{
+				`# TYPE a gauge
+# TYPE b gauge
+# HELP a help
+# EOF`,
+			},
+			expectedErr: errMustNotMetricFamiliesInterleave,
+		},
+		{
 			name: "bad_metric_families_interleaved",
 			exports: []string{
 				`# TYPE a summary

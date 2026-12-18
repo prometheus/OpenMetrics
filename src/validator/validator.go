@@ -428,17 +428,10 @@ func (v *OpenMetricsValidator) Validate(b []byte) error {
 // tryResetMetadata resets the metadata if the parser finds metadata
 // for a new metric.
 func (v *OpenMetricsValidator) tryResetMetadata(dataPointFound *bool, m *scrape.MetricMetadata, mfn string) {
-	// If new metadata is read after reading a data point, reset.
-	if *dataPointFound {
+	// A family may have no data points before the next family's metadata.
+	if *dataPointFound || (m.Metric != "" && m.Metric != mfn) {
 		*dataPointFound = false
 		*m = scrape.MetricMetadata{}
-		m.Metric = mfn
-		return
-	}
-	if m.Metric != "" && m.Metric != mfn {
-		v.addMetricFamilyError(m.Metric,
-			fmt.Errorf("metric name changed from %q to %q", m.Metric, mfn))
-		return
 	}
 	m.Metric = mfn
 }
